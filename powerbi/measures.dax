@@ -1,0 +1,59 @@
+// DAX measures for the Brightleaf Home & Garden sales dashboard (fictional demo data).
+// Tables (one per CSV in powerbi/data): fact_sales, dim_date, dim_product, dim_customer, dim_channel.
+// In Power BI Desktop: select the fact_sales table > Modeling > New measure, then paste ONE block
+// (from the measure name to the end of its formula). Repeat for each measure.
+// Time measures need dim_date marked as the date table (see GUIDE.md, step 4).
+
+// ---------- Core ----------
+Total Revenue = SUM ( fact_sales[revenue] )
+
+Total Cost = SUM ( fact_sales[cost] )
+
+Gross Profit = [Total Revenue] - [Total Cost]
+
+Gross Margin % = DIVIDE ( [Gross Profit], [Total Revenue] )
+
+Orders = DISTINCTCOUNT ( fact_sales[order_id] )
+
+Units Sold = SUM ( fact_sales[quantity] )
+
+Average Order Value = DIVIDE ( [Total Revenue], [Orders] )
+
+Average Discount % = AVERAGE ( fact_sales[discount] )
+
+// ---------- Customers ----------
+Customers = DISTINCTCOUNT ( fact_sales[customer_key] )
+
+Repeat Customers =
+COUNTROWS (
+    FILTER (
+        VALUES ( fact_sales[customer_key] ),
+        CALCULATE ( DISTINCTCOUNT ( fact_sales[order_id] ) ) > 1
+    )
+)
+
+Repeat Customer Rate % = DIVIDE ( [Repeat Customers], [Customers] )
+
+// ---------- Time intelligence ----------
+Revenue LY = CALCULATE ( [Total Revenue], SAMEPERIODLASTYEAR ( dim_date[date] ) )
+
+Revenue YoY % = DIVIDE ( [Total Revenue] - [Revenue LY], [Revenue LY] )
+
+Revenue YTD = TOTALYTD ( [Total Revenue], dim_date[date] )
+
+Revenue 3M Rolling Avg =
+VAR LastDate = MAX ( dim_date[date] )
+RETURN
+    CALCULATE (
+        AVERAGEX ( VALUES ( dim_date[year_month] ), [Total Revenue] ),
+        DATESINPERIOD ( dim_date[date], LastDate, -3, MONTH )
+    )
+
+// ---------- Ranking and share ----------
+Product Rank by Revenue =
+IF (
+    ISINSCOPE ( dim_product[product_name] ),
+    RANKX ( ALLSELECTED ( dim_product[product_name] ), [Total Revenue] )
+)
+
+Revenue Share % = DIVIDE ( [Total Revenue], CALCULATE ( [Total Revenue], ALLSELECTED () ) )

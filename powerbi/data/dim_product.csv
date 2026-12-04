@@ -1,0 +1,23 @@
+product_key,product_id,product_name,category,list_price,unit_cost
+1,P001,Rattan Floor Lamp,Lighting,89.0,47.62
+2,P002,Brass Desk Lamp,Lighting,54.0,22.92
+3,P003,LED Fairy Lights 10m,Lighting,19.5,9.16
+4,P004,Paper Pendant Shade,Lighting,34.0,15.65
+5,P005,Linen Cushion Cover,Textiles,24.0,13.26
+6,P006,Wool Throw Blanket,Textiles,69.0,37.38
+7,P007,Cotton Bath Towel Set,Textiles,39.0,22.64
+8,P008,Jute Area Rug 160x230,Textiles,129.0,56.2
+9,P009,Stoneware Dinner Set,Kitchen,79.0,39.18
+10,P010,Enamel Cooking Pot,Kitchen,64.0,27.22
+11,P011,Bamboo Chopping Board,Kitchen,22.0,10.11
+12,P012,Glass Storage Jars (3),Kitchen,18.0,9.2
+13,P013,Ceramic Plant Pot,Garden,27.0,11.47
+14,P014,Hanging Herb Planter,Garden,32.0,14.59
+15,P015,Solar Garden Lantern,Garden,29.0,15.57
+16,P016,Teak Garden Bench,Garden,249.0,129.0
+17,P017,Oak Wall Shelf,Decor,45.0,20.69
+18,P018,Round Wall Mirror,Decor,95.0,49.98
+19,P019,Scented Soy Candle,Decor,16.0,9.05
+20,P020,Woven Storage Basket,Decor,29.0,12.21
+21,P021,Framed Botanical Print,Decor,38.0,21.47
+22,P022,Dried Flower Bouquet,Decor,26.0,14.19
