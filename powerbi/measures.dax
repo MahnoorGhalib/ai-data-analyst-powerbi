@@ -42,11 +42,11 @@ Revenue YoY % = DIVIDE ( [Total Revenue] - [Revenue LY], [Revenue LY] )
 Revenue YTD = TOTALYTD ( [Total Revenue], dim_date[date] )
 
 Revenue 3M Rolling Avg =
-VAR LastDate = MAX ( dim_date[date] )
+VAR PeriodEnd = MAX ( dim_date[date] )  // not "LastDate": that is a reserved DAX function name
 RETURN
     CALCULATE (
         AVERAGEX ( VALUES ( dim_date[year_month] ), [Total Revenue] ),
-        DATESINPERIOD ( dim_date[date], LastDate, -3, MONTH )
+        DATESINPERIOD ( dim_date[date], PeriodEnd, -3, MONTH )
     )
 
 // ---------- Ranking and share ----------

@@ -63,7 +63,11 @@ erDiagram
     fact_sales }o--|| dim_channel : channel_key
 ```
 
-[`powerbi/GUIDE.md`](powerbi/GUIDE.md) walks through building the dashboard in Power BI Desktop (free) step by step: loading the tables, relationships, the date table, the measures and each visual.
+The finished dashboard is in [`powerbi/brightleaf_sales_dashboard.pbix`](powerbi/brightleaf_sales_dashboard.pbix) (open it with Power BI Desktop, free):
+
+![Power BI dashboard](assets/powerbi_dashboard.png)
+
+[`powerbi/GUIDE.md`](powerbi/GUIDE.md) walks through building it step by step: loading the tables, relationships, the date table, the measures and each visual with its exact size and position.
 
 ## Setup
 
@@ -143,7 +147,7 @@ The tests check that 16 kinds of unsafe code are blocked before anything runs (i
 - The demo LLM only understands simple questions ("X by Y", "top N", "monthly", "how many"). Complex questions need Gemini or Ollama.
 - Very large CSVs (millions of rows) are slow in pandas. For those, use DuckDB or a database.
 - The numbers check can't catch a wrong analysis (for example, the wrong column). That's why the code is always shown.
-- The Power BI `.pbix` file and its screenshot are not in the repo yet. They are built by hand with the guide.
+- The `.pbix` uses the CSVs as its source with the paths from the machine it was built on. After cloning, use **Transform data > Data source settings** to point it to your `powerbi/data/` folder before refreshing.
 
 ## License
 

@@ -103,10 +103,25 @@ Delete any other relationship Power BI created.
 3. Hide the key columns from report view (right-click > **Hide in report view**): all `*_key` columns.
 
 ### 5. Add the DAX measures
-1. Select the `fact_sales` table in the Data pane.
-2. **Modeling > New measure**, paste one measure from `powerbi/measures.dax` (from its name to the end of
-   its formula), press Enter. Repeat for all 17 measures.
-3. Formatting (select the measure, then **Measure tools**):
+Fastest way (all 17 at once), tested in Power BI Desktop:
+1. Open **DAX query view** (left bar, 4th icon). Click in the editor, press **Ctrl+A**, then **Delete**, and check
+   the editor is empty (otherwise the paste is appended to the old text).
+2. Paste the measures as one query: `DEFINE`, then one line `MEASURE fact_sales[<name>] = <formula>` per measure
+   from `powerbi/measures.dax`, and at the end:
+   ```
+   EVALUATE { [Total Revenue], [Orders], [Average Order Value] }
+   ```
+3. Click **Run**. You should see 880, 233032.85 and 264.81.
+4. Click **Update model with changes (17)** and confirm with **Update model**.
+
+Slower way: select `fact_sales` > **Modeling > New measure**, paste one measure, Enter; repeat 17 times.
+
+> Note: a variable must not be called `LastDate` (that is a DAX function name, the query fails with
+> "The syntax for 'LastDate' is incorrect"). `measures.dax` uses `PeriodEnd`.
+
+Formats: in **Model view**, open the **Model** tab of the Data pane > **Measures**, Ctrl+click several measures
+and set the format once for all of them in the **Properties** pane:
+
 
 | Measure | Format |
 |---|---|
@@ -115,29 +130,46 @@ Delete any other relationship Power BI created.
 | Orders, Units Sold, Customers, Repeat Customers, Product Rank by Revenue | Whole number |
 
 ### 6. Build the dashboard page
-Rename the page to **Sales overview** (double-click the tab). Canvas: 16:9 (default).
+Rename the page to **Sales overview** (double-click the tab). Canvas: 16:9 (default), which in current
+Power BI Desktop is **1920 x 1080**. Exact sizes are set per visual in **Format > General > Properties**
+(Size and Position). The values below are the ones used for `assets/powerbi_dashboard.png`.
 
-| # | Visual (Visualizations pane) | Fields | Position |
+| # | Visual (Visualizations pane) | Fields | Position x, y / size w x h |
 |---|---|---|---|
-| 1 | Text box | "Brightleaf Home & Garden: Sales Dashboard (fictional demo data)" | top, full width |
-| 2 | Card (new) | Total Revenue | row 1, 1st |
-| 3 | Card (new) | Gross Margin % | row 1, 2nd |
-| 4 | Card (new) | Orders | row 1, 3rd |
-| 5 | Card (new) | Average Order Value | row 1, 4th |
-| 6 | Card (new) | Revenue YoY % | row 1, 5th |
-| 7 | Line chart | X-axis: `dim_date[year_month]`; Y-axis: Total Revenue, Revenue 3M Rolling Avg | row 2, left (2/3 width) |
-| 8 | Clustered bar chart | Y-axis: `dim_product[category]`; X-axis: Total Revenue, Gross Profit | row 2, right |
-| 9 | Clustered column chart | X-axis: `dim_customer[region]`; Y-axis: Total Revenue | row 3, left |
-| 10 | Donut chart | Legend: `dim_channel[channel]`; Values: Orders | row 3, middle |
-| 11 | Table | `dim_product[product_name]`, Total Revenue, Gross Margin %, Product Rank by Revenue | row 3, right |
-| 12 | Slicer (dropdown) | `dim_date[year]` | top right |
-| 13 | Slicer (dropdown) | `dim_customer[segment]` | top right |
-| 14 | Slicer (dropdown) | `dim_channel[channel]` | top right |
+| 1 | Text box | "Brightleaf Home & Garden: Sales Dashboard (fictional demo data)", 28 pt, bold | 30, 15 / 1480 x 75 |
+| 2 | Card (new) | Total Revenue | 30, 105 / 352 x 165 |
+| 3 | Card (new) | Gross Margin % | 407, 105 / 352 x 165 |
+| 4 | Card (new) | Orders | 784, 105 / 352 x 165 |
+| 5 | Card (new) | Average Order Value | 1161, 105 / 352 x 165 |
+| 6 | Card (new) | Revenue YoY % (+ visual filter, see below) | 1538, 105 / 352 x 165 |
+| 7 | Line chart | X-axis: `dim_date[year_month]`; Y-axis: Total Revenue, Revenue 3M Rolling Avg | 30, 290 / 1230 x 390 |
+| 8 | Clustered bar chart | Y-axis: `dim_product[category]`; X-axis: Total Revenue, Gross Profit | 1275, 290 / 615 x 390 |
+| 9 | Clustered column chart | X-axis: `dim_customer[region]`; Y-axis: Total Revenue | 30, 695 / 615 x 370 |
+| 10 | Donut chart | Legend: `dim_channel[channel]`; Values: Orders | 660, 695 / 570 x 370 |
+| 11 | Table | `dim_product[product_name]`, Total Revenue, Gross Margin %, Product Rank by Revenue | 1245, 695 / 645 x 370 |
+| 12 | Slicer (style: Dropdown) | `dim_date[year]` | 1530, 10 / 120 x 85 |
+| 13 | Slicer (style: Dropdown) | `dim_customer[segment]` | 1655, 10 / 120 x 85 |
+| 14 | Slicer (style: Dropdown) | `dim_channel[channel]` | 1780, 10 / 120 x 85 |
+
+Tip: build one card, then copy and paste it (Ctrl+C, Ctrl+V), swap the measure in the Data pane and change only
+the position. Same for the slicers. `year` is a number, so its slicer starts as a range slider: set
+**Format > Slicer settings > Options > Style: Dropdown**.
 
 For the table (visual 11): **Filters pane > product_name > Filter type: Top N > Show items: Top 10 > By value:
-Total Revenue > Apply filter**. Then sort the table by Total Revenue, descending.
+Total Revenue > Apply filter**. Then click the **Total Revenue** column header to sort descending, and turn on
+**Format > General > Title** with the text "Top 10 products by revenue".
 
-For the line chart (visual 7): **Format > X-axis > Type: Categorical**, so every month shows as a label.
+For the line chart (visual 7): `year_month` is text, so the axis is already categorical (there is no Type
+setting to change). By default the months are sorted by revenue, so set **More options (...) > Sort by >
+year_month**, then **More options > Sort by > Sort ascending**.
+
+For the YoY card (visual 6): with no year selected, `Revenue YoY %` compares 2024 + 2025 with 2024 alone and
+shows about 110%. Give the card a visual-level filter: **Filters pane > Filters on this visual >** drag
+`dim_date[year]` in > **Advanced filtering > is > 2025 > Apply filter**. Then in the Build pane open the field's
+menu > **Rename for this visual** > `Revenue YoY % (2025 vs 2024)`. The card then shows **10.3%**.
+
+The new card shows large numbers abbreviated (`€ 233.03K`). The exact value is in the table total and in the
+DAX check in step 5.
 
 ### 7. Check the numbers against the AI analyst
 With no slicer selected, these must match the Python app on the same data:
@@ -148,12 +180,16 @@ With no slicer selected, these must match the Python app on the same data:
 | Revenue by region | `data-analyst "revenue by region"` | column chart (visual 9) |
 | Average order value | `data-analyst "average order value"` | card *Average Order Value* |
 
+Expected values: Total Revenue 233,032.85; Orders 880; AOV 264.81; Gross Margin 48.6%; YoY 2025 10.3%;
+regions East 57,444.05 / North 48,993.50 / South 71,210.55 / West 55,384.75.
+
 ### 8. Save
 **File > Save as** > `powerbi/brightleaf_sales_dashboard.pbix`.
 
 ### 9. Screenshot for the README
-1. Clear all slicers. Press **Win + Shift + S** and select the report canvas.
-2. Save the image as `assets/powerbi_dashboard.png`.
+1. Clear all slicers and click an empty spot, so no visual is selected.
+2. Press **Win + Shift + S** and select the report canvas, then save the image as `assets/powerbi_dashboard.png`.
+   (Alternative: **File > Export > Export to PDF**, then turn the PDF page into a PNG.)
 
 
 ## Notes
